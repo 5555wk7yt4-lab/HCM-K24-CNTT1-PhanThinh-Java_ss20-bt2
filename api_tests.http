@@ -1,0 +1,53 @@
+### 1. Login as Admin
+POST http://localhost:8080/api/gallery/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+> {% client.global.set("admin_token", response.body.accessToken); %}
+
+### 2. Login as Artist 1
+POST http://localhost:8080/api/gallery/auth/login
+Content-Type: application/json
+
+{
+  "username": "artist1",
+  "password": "artist123"
+}
+
+> {% client.global.set("artist1_token", response.body.accessToken); %}
+> {% client.global.set("refresh_token", response.body.refreshToken); %}
+
+### 3. Admin gets all artworks (including unpublished)
+GET http://localhost:8080/api/gallery/artworks
+Authorization: Bearer {{admin_token}}
+
+### 4. Artist 1 gets artworks (published + their own unpublished)
+GET http://localhost:8080/api/gallery/artworks
+Authorization: Bearer {{artist1_token}}
+
+### 5. Access without token (Expect 403 or 401 depending on config)
+GET http://localhost:8080/api/gallery/artworks
+
+### 6. Refresh Token
+POST http://localhost:8080/api/gallery/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh_token}}"
+}
+
+### 7. Logout
+POST http://localhost:8080/api/gallery/auth/logout
+Authorization: Bearer {{artist1_token}}
+
+### 8. Try to refresh after logout (Expect error)
+POST http://localhost:8080/api/gallery/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh_token}}"
+}
